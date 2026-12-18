@@ -10,9 +10,12 @@ patent-encumbered. Read [NOTICE](NOTICE).
 ## Install
 
 ```sh
-graft plugin add --yes <path-or-git-source-of-this-repository>
+graft plugin add https://github.com/afterlab/graft-heic
 graft env sync graftext.heic
 ```
+
+`graft plugin add` shows the repository and the commit before it installs. The plugin joins the torch environment of the
+built-in packs (`environment.group = "torch"`), so there is no second copy of torch. It runs on the CPU.
 
 ## Node
 
@@ -24,3 +27,12 @@ graft env sync graftext.heic
 Outputs: `image` (RGB, 8 bit) and `mask` (the file's transparency, transparent = selected; empty without alpha).
 EXIF orientation is applied. Limits: only the primary image of a multi-image file (a burst, a Live Photo) is read; 10-bit
 and HDR files are read at 8 bits; depth maps and gain maps are ignored.
+
+## Example and test files
+
+`examples/load-heic.graft` loads `input/photo-display-p3.heic` (converted to sRGB) and `input/photo.heic` and saves both as
+PNG. The two files hold the same picture, a photo-like fox that was generated with Graft (Z-Image Turbo, Apache-2.0; no real
+animal or person) with a strip of saturated colour patches under it, where Display P3 and sRGB differ most. They were encoded once with pillow-heif (HEVC, quality 80). `photo-display-p3.heic` carries an embedded
+Display P3 profile, as iPhone photos do, with its pixels converted to P3, so loading it with `convert to sRGB` gives back the
+colours of `photo.heic` and loading it with `ignore` gives the stored, duller-looking values. This plugin only reads HEIC; no
+HEIC encoder is part of it or of this repository.

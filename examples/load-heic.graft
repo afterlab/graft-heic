@@ -1,0 +1,76 @@
+{
+  "format": "graft.graph",
+  "version": 1,
+  "id": "0193e1a0-4c2b-7d10-9e44-6a1b2c3d4e71",
+  "meta": {
+    "title": "HEIC photos: sRGB and Display P3",
+    "description": "Load image (HEIC) reads input/photo-display-p3.heic (a photo tagged Display P3, as phones write them) and converts it to sRGB, reads input/photo.heic as it is, and saves both as PNG. Needs the graftext.heic plugin.",
+    "tags": [
+      "image",
+      "heic",
+      "example"
+    ]
+  },
+  "requires": {
+    "plugins": {
+      "graft.core": "^0.1",
+      "graftext.heic": "^0.1"
+    }
+  },
+  "nodes": {
+    "n_p3": {
+      "type": "graftext.heic@1.0/LoadImageHEIC",
+      "inputs": {
+        "file": {
+          "value": {
+            "path": "input/photo-display-p3.heic"
+          }
+        },
+        "icc": {
+          "value": "convert to sRGB"
+        }
+      }
+    },
+    "n_plain": {
+      "type": "graftext.heic@1.0/LoadImageHEIC",
+      "inputs": {
+        "file": {
+          "value": {
+            "path": "input/photo.heic"
+          }
+        },
+        "icc": {
+          "value": "convert to sRGB"
+        }
+      }
+    },
+    "n_s1": {
+      "type": "graft.core@1.0/SaveImage",
+      "inputs": {
+        "images": {
+          "from": "n_p3:image"
+        },
+        "filename_prefix": {
+          "value": "heic/display-p3"
+        },
+        "format": {
+          "value": "png"
+        }
+      }
+    },
+    "n_s2": {
+      "type": "graft.core@1.0/SaveImage",
+      "inputs": {
+        "images": {
+          "from": "n_plain:image"
+        },
+        "filename_prefix": {
+          "value": "heic/srgb"
+        },
+        "format": {
+          "value": "png"
+        }
+      }
+    }
+  }
+}
