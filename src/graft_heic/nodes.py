@@ -54,23 +54,28 @@ def to_srgb(img: Image.Image, profile: bytes | None) -> Image.Image:
 
 @g.node(
     id="LoadImageHEIC",
-    version="1.0",
+    version="2.0",
     title="Load image (HEIC)",
     category="image/io",
     keywords=["heic", "heif", "iphone", "photo", "open image", "import image"],
     description="Read a HEIC or HEIF photo (the format phones write) as an image and a mask. The pose is applied (EXIF "
                 "orientation), 10-bit files are read at 8 bits, and the picture is converted from its embedded colour profile "
-                "(usually Display P3) to sRGB unless icc is set to ignore. The mask is the image's transparency "
-                "(transparent = selected) and empty when the file has none. Only the primary image is read.",
+                "(usually Display P3) to sRGB unless icc is set to ignore. mask_from decides the mask, as in Load image: 'alpha' returns "
+                "the file's alpha (1 = opaque, 1 everywhere when the file has none); 'selection' returns transparent = selected, empty "
+                "when there is no transparency. Only the primary image is read.",
     inputs=[
         In("file", "File<image/heic>", extensions=[".heic", ".heif", ".hif"], widget=g.w.image()),
-        In("icc", "String", default="convert to sRGB", choices=["convert to sRGB", "ignore"], label="ICC profile",
+        In("icc", "String", default="convert to sRGB", choices=["convert to sRGB", "ignore"], label="ICC profile", advanced=True,
            description="What to do with the embedded colour profile: convert the pixels to sRGB, or use them as stored."),
+        In("mask_from", "String", default="alpha", choices=["alpha", "selection"], advanced=True,
+           description="alpha: the file's alpha as the mask (1 = opaque). selection: transparent pixels are selected."),
     ],
     outputs=[Out("image", "Image"), Out("mask", "Mask")],
     device="cpu",
+    # Version 1 had no mask_from and always gave the selection, so a graph saved with it keeps that.
+    migrations=[{"from": 1, "ops": [{"op": "add_input", "name": "mask_from", "value": "selection"}]}],
 )
-def load_image_heic(ctx: g.Context, *, file, icc: str = "convert to sRGB") -> dict:
+def load_image_heic(ctx: g.Context, *, file, icc: str = "convert to sRGB", mask_from: str = "alpha") -> dict:
     path = Path(file.path)
     img = open_heic(path)
     profile = img.info.get("icc_profile")
@@ -82,6 +87,7 @@ def load_image_heic(ctx: g.Context, *, file, icc: str = "convert to sRGB") -> di
     w, h = rgba.size
     arr = np.asarray(rgba, dtype=np.float32) / 255.0
     image = torch.from_numpy(np.ascontiguousarray(arr[..., :3]))[None]
-    mask = 1.0 - torch.from_numpy(np.ascontiguousarray(arr[..., 3]))[None] if has_alpha else torch.zeros(1, h, w)
+    alpha = torch.from_numpy(np.ascontiguousarray(arr[..., 3]))[None]  # 1 everywhere without alpha
+    mask = alpha if mask_from == "alpha" else 1.0 - alpha
     ctx.log.info("%s: %dx%d%s%s", path.name, w, h, ", with alpha" if has_alpha else "", f", ICC profile {'checked' if profile and icc != 'ignore' else 'not used'}")
     return {"image": g.ImageValue(image), "mask": g.MaskValue(mask)}

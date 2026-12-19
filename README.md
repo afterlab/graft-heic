@@ -22,16 +22,18 @@ built-in packs (`environment.group = "torch"`), so there is no second copy of to
 | Input | Meaning |
 |---|---|
 | `file` | a `.heic`, `.heif` or `.hif` file |
-| `icc` | `convert to sRGB` (default): convert from the embedded profile, usually Display P3; `ignore`: keep the stored values |
+| `icc` (advanced) | `convert to sRGB` (default): convert from the embedded profile, usually Display P3; `ignore`: keep the stored values |
+| `mask_from` (advanced) | `alpha` (default): the file's alpha, 1 = opaque, and 1 everywhere without alpha, as in Load image; `selection`: transparent pixels are selected, empty without alpha |
 
-Outputs: `image` (RGB, 8 bit) and `mask` (the file's transparency, transparent = selected; empty without alpha).
+Outputs: `image` (RGB, 8 bit) and `mask` (see `mask_from`). Up to 0.1.0 the mask was always the selection; a workflow saved with
+that version keeps it, because opening it sets `mask_from` to `selection`.
 EXIF orientation is applied. Limits: only the primary image of a multi-image file (a burst, a Live Photo) is read; 10-bit
 and HDR files are read at 8 bits; depth maps and gain maps are ignored.
 
 ## Tests
 
 `python -m unittest discover -s tests`, run with the plugin's Python environment (`graft env status` shows its interpreter):
-size, orientation, the Display P3 conversion and the empty mask, on the files below.
+size, orientation, the Display P3 conversion (on the files below) and the mask with and without alpha.
 
 ## Example and test files
 

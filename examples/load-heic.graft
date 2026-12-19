@@ -19,7 +19,7 @@
   },
   "nodes": {
     "n_p3": {
-      "type": "graftext.heic@1.0/LoadImageHEIC",
+      "type": "graftext.heic@2.0/LoadImageHEIC",
       "inputs": {
         "file": {
           "value": {
@@ -32,7 +32,7 @@
       }
     },
     "n_plain": {
-      "type": "graftext.heic@1.0/LoadImageHEIC",
+      "type": "graftext.heic@2.0/LoadImageHEIC",
       "inputs": {
         "file": {
           "value": {
